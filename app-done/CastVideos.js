@@ -1,4 +1,4 @@
-// Copyright 2019 Google LLC. All Rights Reserved.
+// Copyright 2021 Google LLC. All Rights Reserved.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -104,15 +104,19 @@ CastPlayer.prototype.initializeCastPlayer = function() {
     // Set the receiver application ID to your own (created in the
     // Google Cast Developer Console), or optionally
     // use the chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID
-    options.receiverApplicationId = '4F8B3483';
+    options.receiverApplicationId = 'C0868879';
 
     // Auto join policy can be one of the following three:
     // ORIGIN_SCOPED - Auto connect from same appId and page origin
     // TAB_AND_ORIGIN_SCOPED - Auto connect from same appId, page origin, and tab
     // PAGE_SCOPED - No auto connect
     options.autoJoinPolicy = chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED;
+    options.androidReceiverCompatible = false;
 
     cast.framework.CastContext.getInstance().setOptions(options);
+
+    let credentialsData = new chrome.cast.CredentialsData("{\"userId\": \"abc\"}");
+    cast.framework.CastContext.getInstance().setLaunchCredentialsData(credentialsData);
 
     this.remotePlayer = new cast.framework.RemotePlayer();
     this.remotePlayerController = new cast.framework.RemotePlayerController(this.remotePlayer);
@@ -430,6 +434,8 @@ CastPlayer.prototype.setupRemotePlayer = function () {
             {'url': MEDIA_SOURCE_ROOT + this.mediaContents[mediaIndex]['thumb']}];
 
         var request = new chrome.cast.media.LoadRequest(mediaInfo);
+        request.credentials = 'user-credentials';
+        request.atvCredentials = 'atv-user-credentials';
         castSession.loadMedia(request).then(
             this.playerHandler.loaded.bind(this.playerHandler),
             function (errorCode) {
